@@ -1,0 +1,59 @@
+name: Finance Job Watcher
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 23 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finance-job-watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run tests
+        run: ./gradlew test
+
+      - name: Collect and notify
+        id: watcher
+        continue-on-error: true
+        env:
+          SARAMIN_ACCESS_KEY: ${{ secrets.SARAMIN_ACCESS_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: ./gradlew bootRun
+
+      - name: Persist seen job state
+        if: always()
+        shell: bash
+        run: |
+          if git diff --quiet -- data/seen-jobs.json; then
+            echo "No seen job state changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seen-jobs.json
+          git commit -m "chore: update seen job state"
+          git push
+
+      - name: Fail when watcher failed
+        if: steps.watcher.outcome != 'success'
+        run: exit 1
+

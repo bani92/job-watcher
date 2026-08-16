@@ -1,0 +1,51 @@
+{
+  "jobs": {
+    "count": 3,
+    "start": 0,
+    "total": "3",
+    "job": [
+      {
+        "id": "1001",
+        "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1001&utm_source=job-search-api",
+        "active": 1,
+        "company": {"detail": {"name": "DB증권(주)"}},
+        "position": {
+          "title": "ICT본부 백엔드 개발자 채용",
+          "job-mid-code": {"name": "IT개발·데이터"},
+          "job-code": {"name": "백엔드개발자"},
+          "job-type": {"name": "정규직"},
+          "experience-level": {"code": 3, "name": "신입·경력"}
+        },
+        "keyword": "Java,Spring,SQL",
+        "expiration-date": "2026-08-18T17:00:00+09:00"
+      },
+      {
+        "id": "1002",
+        "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1002&utm_medium=api",
+        "active": 1,
+        "company": {"detail": {"name": "신한투자증권"}},
+        "position": {
+          "title": "대학생 체험형 인턴",
+          "job-mid-code": {"name": "IT개발·데이터"},
+          "job-type": {"name": "인턴"},
+          "experience-level": {"code": 1, "name": "신입"}
+        },
+        "keyword": "디지털,Backend",
+        "expiration-date": "2026-08-24T23:59:59+09:00"
+      },
+      {
+        "id": "1003",
+        "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1003",
+        "active": 0,
+        "company": {"detail": {"name": "DB증권"}},
+        "position": {
+          "title": "마감된 IT 공고",
+          "job-mid-code": {"name": "IT개발·데이터"},
+          "job-type": {"name": "정규직"},
+          "experience-level": {"code": 1, "name": "신입"}
+        },
+        "keyword": "Java"
+      }
+    ]
+  }
+}

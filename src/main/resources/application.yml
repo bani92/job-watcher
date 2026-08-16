@@ -1,0 +1,9 @@
+spring:
+  main:
+    web-application-type: none
+
+watcher:
+  seen-file: data/seen-jobs.json
+  target-companies: DB증권,신한투자증권
+  it-keywords: IT,ICT,개발,전산,Digital,디지털,Java,Backend,백엔드,정보기술
+
