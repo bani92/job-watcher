@@ -5,6 +5,7 @@ import com.financejobwatcher.application.JobWatchService;
 import com.financejobwatcher.collector.HttpSaraminClient;
 import com.financejobwatcher.collector.SaraminJobCollector;
 import com.financejobwatcher.collector.SaraminResponseParser;
+import com.financejobwatcher.collector.SmokeJobCollector;
 import com.financejobwatcher.domain.filter.KeywordJobFilter;
 import com.financejobwatcher.domain.filter.TargetCompanyFilter;
 import com.financejobwatcher.domain.port.JobCollector;
@@ -30,8 +31,15 @@ public class JobWatcherConfiguration {
     @Bean
     JobCollector saraminCollector(
             @Value("${SARAMIN_ACCESS_KEY:}") String accessKey,
-            @Value("${watcher.target-companies:DB증권,신한투자증권}") List<String> targetCompanies
+            @Value("${watcher.target-companies:DB증권,신한투자증권}") List<String> targetCompanies,
+            @Value("${WATCHER_MODE:${watcher.mode:live}}") String mode
     ) {
+        if ("smoke".equalsIgnoreCase(mode.trim())) {
+            return new SmokeJobCollector();
+        }
+        if (accessKey.isBlank()) {
+            throw new IllegalStateException("SARAMIN_ACCESS_KEY is required in live mode");
+        }
         return new SaraminJobCollector(new HttpSaraminClient(accessKey), new SaraminResponseParser(), targetCompanies);
     }
 
@@ -81,4 +89,3 @@ public class JobWatcherConfiguration {
         };
     }
 }
-

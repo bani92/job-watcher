@@ -24,6 +24,15 @@ $env:SARAMIN_ACCESS_KEY = '발급받은 access key'
 $env:SLACK_WEBHOOK_URL = 'Slack Incoming Webhook URL'
 ```
 
+사람인 API 키 없이 Slack 연결만 확인하려면 smoke 모드를 사용할 수 있습니다. 이 모드는 실제 공고 대신 테스트 공고 1건을 보내며, `data/smoke-seen-jobs.json`에 별도로 상태를 저장합니다.
+
+```powershell
+$env:SLACK_WEBHOOK_URL = 'Slack Incoming Webhook URL'
+./gradlew.bat bootRun --args="--watcher.mode=smoke --watcher.seen-file=data/smoke-seen-jobs.json"
+```
+
+첫 실행에서 Slack 메시지가 오고, 같은 명령을 다시 실행했을 때 메시지가 오지 않으면 Webhook·중복 방지 연결이 정상입니다. 실제 수집 모드는 `SARAMIN_ACCESS_KEY`가 필요합니다.
+
 ## 실행
 
 ```powershell
@@ -41,4 +50,3 @@ $env:SLACK_WEBHOOK_URL = 'Slack Incoming Webhook URL'
 - `SLACK_WEBHOOK_URL`
 
 Workflow 스케줄은 UTC 기준 `23:00`이며 한국시간 오전 8시에 해당합니다.
-

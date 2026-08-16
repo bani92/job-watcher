@@ -2,6 +2,15 @@ name: Finance Job Watcher
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: '실행 모드 (smoke는 사람인 API 키 없이 Slack 연동만 확인)'
+        required: true
+        default: live
+        type: choice
+        options:
+          - live
+          - smoke
   schedule:
     - cron: '0 23 * * *'
 
@@ -37,23 +46,29 @@ jobs:
         env:
           SARAMIN_ACCESS_KEY: ${{ secrets.SARAMIN_ACCESS_KEY }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: ./gradlew bootRun
+          WATCHER_MODE: ${{ inputs.mode || 'live' }}
+        run: |
+          if [ "$WATCHER_MODE" = "smoke" ]; then
+            seen_file=data/smoke-seen-jobs.json
+          else
+            seen_file=data/seen-jobs.json
+          fi
+          ./gradlew bootRun --args="--watcher.mode=$WATCHER_MODE --watcher.seen-file=$seen_file"
 
       - name: Persist seen job state
         if: always()
         shell: bash
         run: |
-          if git diff --quiet -- data/seen-jobs.json; then
+          if git diff --quiet -- data/seen-jobs.json data/smoke-seen-jobs.json; then
             echo "No seen job state changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/seen-jobs.json
+          git add data/seen-jobs.json data/smoke-seen-jobs.json
           git commit -m "chore: update seen job state"
           git push
 
       - name: Fail when watcher failed
         if: steps.watcher.outcome != 'success'
         run: exit 1
-

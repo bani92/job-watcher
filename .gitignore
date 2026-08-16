@@ -4,3 +4,5 @@ out/
 .idea/
 *.iml
 !data/.gitkeep
+data/live-seen-jobs.json
+data/smoke-seen-jobs.json
